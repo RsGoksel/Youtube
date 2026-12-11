@@ -54,6 +54,7 @@ def basic():
 
 Pencere genişse beyin oyunun sağında, dikse altında görünür; boyutu 1. hücredeki kaydırıcılarla ayarla
 (telefonda genişlik 400, yükseklik 720 iyi gider). Hücrenin solundaki ▶ düğmesine bas. "Google tarafından yazılmadı" uyarısında **Yine de çalıştır** de.
+Sayfayı yenilersen oyun kaybolur; 1. hücreyi yeniden çalıştırman yeter. Değişikliklerini saklamak için: **Dosya → Drive'a kopya kaydet**.
 Kodu görmek istersen: [Advanced sürüm]({COLAB}/Advanced/{OYUN}-Advanced.ipynb)
 """),
         code(f"""
@@ -81,6 +82,7 @@ Oyunun kendisi (Godot) ve kurulum gizli. Burada yalnızca yapay zekâ var, hepsi
 ne gördüğü, neyle ödüllendirildiği, beyni ve nasıl öğrendiği.
 
 **Çalıştırmak için:** **Çalışma zamanı → Tümünü çalıştır**. "Google tarafından yazılmadı" uyarısında **Yine de çalıştır** de.
+Sayfayı yenilersen oyun kaybolur; 1. hücreyi yeniden çalıştırman yeter. Değişikliklerini saklamak için: **Dosya → Drive'a kopya kaydet**.
 Yalnızca oynamak istersen: [Basic sürüm]({COLAB}/Basic/{OYUN}-Basic.ipynb)
 """),
         code(f"""
