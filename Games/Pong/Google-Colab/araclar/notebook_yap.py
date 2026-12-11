@@ -21,14 +21,14 @@ import sys; sys.path.insert(0, "/content/Youtube/{YOL}")
 import yz
 yz.kur()"""
 
-BOYUT = """genislik = 500  # @param {type:"slider", min:300, max:1000, step:10}
-yukseklik = 890  # @param {type:"slider", min:400, max:1600, step:10}"""
+BOYUT = """genislik = 1000  # @param {type:"slider", min:300, max:1600, step:10}
+yukseklik = 560  # @param {type:"slider", min:300, max:1400, step:10}"""
 
 ADIM = 'adim = 1000000  # @param {type:"slider", min:100000, max:3000000, step:100000}'
 
 # Oyun ekranının numaralı görseli ve açıklaması (görsel repoda: Pong/Google-Colab/gorseller/ekran.jpg)
 EKRAN = f"""
-<img src="https://raw.githubusercontent.com/RsGoksel/Youtube/main/{YOL}/gorseller/ekran.jpg" width="320" alt="Oyun ekranı">
+<img src="https://raw.githubusercontent.com/RsGoksel/Youtube/main/{YOL}/gorseller/ekran.jpg" width="480" alt="Oyun ekranı">
 
 | | Ekranda ne var? |
 |:-:|---|
@@ -65,11 +65,11 @@ def basic():
         md(f"""
 # Pong: yapay zekâ oynamayı öğreniyor
 
-1. **Oyunu aç:** hazır yapay zekâ sağdaki mavi raketi oynar, altında beyni canlı çizilir.
+1. **Oyunu aç:** hazır yapay zekâ sağdaki mavi raketi oynar, yanında beyni canlı çizilir.
    **Ben oynayayım**'a basıp ona karşı oyna: soldaki raket senin.
 2. **Kendi yapay zekânı eğit:** yaklaşık 1 dakika; sonra senin eğittiğin yapay zekâ oynar.
 {EKRAN}
-Boyutu 1. hücredeki kaydırıcılarla ayarla. Hücrenin solundaki ▶ düğmesine bas. "Google tarafından yazılmadı" uyarısında **Yine de çalıştır** de.
+Boyutu 1. hücredeki kaydırıcılarla ayarla: pencere genişse beyin sağda, dikse altta. Hücrenin solundaki ▶ düğmesine bas. "Google tarafından yazılmadı" uyarısında **Yine de çalıştır** de.
 Bilgisayarda oklar ya da W / S ile, telefonda parmağınla sürükleyerek oynarsın.
 Sayfayı yenilersen oyun kaybolur; 1. hücreyi yeniden çalıştırman yeter. Değişikliklerini saklamak için: **Dosya → Drive'a kopya kaydet**.
 Kodu görmek istersen: [Advanced sürüm]({COLAB}/Advanced/{OYUN}-Advanced.ipynb)
@@ -139,7 +139,7 @@ Yapay zekâ kuralları bilmez; yalnızca bu sayıyı büyütmeye çalışır. De
         md("""
 ## 4. Beyin: sinir ağı
 
-7 sayı girer, 3 hamlenin puanı çıkar: 7 → 16 → 8 → 3. Oyunun altında çizilen ağ budur: düğümlerin rengi o anki
+7 sayı girer, 3 hamlenin puanı çıkar: 7 → 16 → 8 → 3. Oyunun yanında çizilen ağ budur: düğümlerin rengi o anki
 değerleri, çizgilerin parlaklığı bağlantıdan geçen sinyali gösterir.
 """),
         code(b["ice_aktar"] + "\n\n\n" + b["beyin"]),

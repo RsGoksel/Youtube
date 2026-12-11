@@ -1,9 +1,10 @@
 # Pong: Python
 
 Pong ve onu oynamayı kendi kendine öğrenen küçük bir sinir ağı. Colab'a ve Godot'ya gerek yok; her şey Python,
-kendi bilgisayarında çalışır. Üstte oyun, altında yapay zekânın beyni canlı çizilir.
+kendi bilgisayarında çalışır. Solda oyun, sağında yapay zekânın beyni canlı çizilir; pencereyi dikleştirirsen beyin
+altına geçer.
 
-<img src="gorseller/ekran.jpg" width="320" alt="Üstte Pong, altında yapay zekânın canlı beyni">
+<img src="gorseller/ekran.jpg" width="480" alt="Solda Pong, sağında yapay zekânın canlı beyni">
 
 ## Kurulum
 
@@ -49,7 +50,7 @@ yaklaşık 10 saniye sürer, kazanma oranı %60 civarına çıkar. Daha uzun eğ
 
 ## Ekranda ne var?
 
-- **Üstte:** skorlar ve yapay zekânın bu oturumdaki kazanma oranı.
+- **Sahanın üstünde:** skorlar ve yapay zekânın bu oturumdaki kazanma oranı.
 - **Saha:** solda rakip (bot ya da sen), sağda mavi raketiyle yapay zekâ.
 - **Beyin, soldan sağa:** yapay zekânın gördüğü 7 sayı, gizli katmanlar (16 ve 8 nöron), karar (yukarı, dur, aşağı).
   Düğümün rengi o anki değeri (mavi düşük, kırmızı yüksek), çizginin parlaklığı o bağlantıdan geçen sinyali gösterir.

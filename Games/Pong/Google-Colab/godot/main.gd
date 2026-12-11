@@ -16,7 +16,6 @@ const TEXT := Color("#f2f2f5")
 const MUTED := Color("#8e8e98")
 const BUTTON := Color("#1d1d23")
 const BUTTON_HOVER := Color("#2a2a33")
-const DESIGN := Vector2(720, 1280)  # her şey bu boyda bir sütuna çizilir, pencereye sığdırılıp ortalanır
 const STEPS_PER_SEC := 50.0
 
 enum Mode { AI, HUMAN }
@@ -223,29 +222,47 @@ func _button(parent: Node, text: String, on_press: Callable) -> Button:
 
 
 func _layout() -> void:
-	# Tasarım (720x1280) pencereye sığacak kadar küçültülüp ortalanır; pencere sonradan değişse de bozulmaz.
+	# Pencere genişse saha solda, ağ sağda (1280x720 tasarım); dikse ağ altta (720x1280 tasarım).
+	# Tasarım pencereye sığacak kadar küçültülüp ortalanır; Godot'nun ölçek ayarı hiç değişmez,
+	# böylece pencere sonradan büyüyüp küçülse de görüntü bozulmaz.
 	var vp := get_viewport_rect().size
-	var k := minf(vp.x / DESIGN.x, vp.y / DESIGN.y)
-	position = (vp - DESIGN * k) * 0.5
+	var landscape := vp.x > vp.y * 1.1
+	var design := Vector2(1280, 720) if landscape else Vector2(720, 1280)
+	var k := minf(vp.x / design.x, vp.y / design.y)
+	position = (vp - design * k) * 0.5
 	scale = Vector2(k, k)
 	ui.offset = position
 	ui.scale = scale
-	for i in 3:
-		_place(info[i], Rect2(i * 240, 22, 240, 44))
-	saha_rect = Rect2(20, 80, 680, 510)
-	_place(status, Rect2(20, 600, 680, 30))
-	net.rect = Rect2(10, 650, 700, 400)
-	legend_rect = Rect2(90, 1070, 540, 14)
 	var buttons: Array[Button] = [btn_ai, btn_human, btn_speed]
-	for i in 3:
-		_place(buttons[i], Rect2(20 + i * 233, 1164, 214, 80))
+	if landscape:
+		_place_info(Vector2(20, 58), 640.0, 26)
+		saha_rect = Rect2(20, 114, 640, 480)
+		_place(status, Rect2(20, 606, 640, 30), 18)
+		net.rect = Rect2(690, 30, 570, 500)
+		legend_rect = Rect2(745, 548, 460, 12)
+		for i in 3:
+			_place(buttons[i], Rect2(694 + i * 190, 622, 176, 70), 22)
+	else:
+		_place_info(Vector2(0, 22), 720.0, 27)
+		saha_rect = Rect2(20, 80, 680, 510)
+		_place(status, Rect2(20, 600, 680, 30), 19)
+		net.rect = Rect2(10, 650, 700, 400)
+		legend_rect = Rect2(90, 1070, 540, 14)
+		for i in 3:
+			_place(buttons[i], Rect2(20 + i * 233, 1164, 214, 80), 26)
 	net.queue_redraw()
 	queue_redraw()
 
 
-func _place(c: Control, r: Rect2) -> void:
+func _place_info(origin: Vector2, width: float, font_size: int) -> void:
+	for i in 3:
+		_place(info[i], Rect2(origin + Vector2(i * width / 3.0, 0), Vector2(width / 3.0, 44)), font_size)
+
+
+func _place(c: Control, r: Rect2, font_size: int) -> void:
 	c.position = r.position
 	c.size = r.size
+	c.add_theme_font_size_override("font_size", font_size)
 
 
 ## Önce oyunun içindeki hazır ağı yükler. Web'de sayfanın yanındaki brain.json'ı da dener:

@@ -1,9 +1,9 @@
 # Pong: Google Colab
 
 Pong ve onu oynamayı kendi kendine öğrenen küçük bir sinir ağı, Colab'ın içinde. Kurulum yok: linke tıkla, oyun not
-defterinin içinde açılır. GPU gerekmez. Üstte oyun, altında yapay zekânın beyni canlı çizilir.
+defterinin içinde açılır. GPU gerekmez. Solda oyun, sağında yapay zekânın beyni canlı çizilir; pencere dikse beyin altta.
 
-<img src="gorseller/ekran.jpg" width="320" alt="Üstte Pong, altında yapay zekânın canlı beyni">
+<img src="gorseller/ekran.jpg" width="480" alt="Solda Pong, sağında yapay zekânın canlı beyni">
 
 | Sürüm | İçerik | Colab |
 |---|---|---|

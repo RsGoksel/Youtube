@@ -1,9 +1,9 @@
 # Pong
 
 Pong ve onu oynamayı kendi kendine öğrenen küçük bir sinir ağı. Yapay zekâ sağdaki raketi oynar; ona karşı sen de
-oynayabilirsin. Oyun üstte, yapay zekânın beyni altında canlı çizilir.
+oynayabilirsin. Oyun solda, yapay zekânın beyni sağında canlı çizilir.
 
-<img src="Google-Colab/gorseller/ekran.jpg" width="320" alt="Üstte Pong, altında yapay zekânın canlı beyni">
+<img src="Google-Colab/gorseller/ekran.jpg" width="480" alt="Solda Pong, sağında yapay zekânın canlı beyni">
 
 | Klasör | Ne için? |
 |---|---|

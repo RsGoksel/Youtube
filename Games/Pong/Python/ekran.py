@@ -1,15 +1,15 @@
-"""Oyun ekranı (pygame): üstte Pong, altında yapay zekânın canlı beyni.
+"""Oyun ekranı (pygame): solda Pong, sağında yapay zekânın canlı beyni (pencere dikse beyin altta).
 
 Beyin çiziminde düğümün rengi o anki değeri (mavi düşük, kırmızı yüksek), çizginin parlaklığı o bağlantıdan geçen
 sinyalin gücü (ağırlık x önceki düğümün değeri). Çıktıda beyaz halka, yapay zekânın seçtiği hamle.
-Her şey 720x1280'lik bir tasarıma çizilir ve pencereye sığdırılır.
+Her şey 1280x720'lik (geniş pencere) ya da 720x1280'lik (dik pencere) bir tasarıma çizilir ve pencereye sığdırılır.
 """
 import numpy as np
 import pygame
 
 from pong import BOY, EN, GOZLEM_ADLARI, HAMLE_ADLARI, RAKET, SAG_X, SOL_X, TOP
 
-TASARIM = (720, 1280)
+YATAY, DIKEY = (1280, 720), (720, 1280)  # tasarımlar: geniş pencere, dik pencere
 ARKA = (11, 11, 14)
 SAHA = (0, 0, 0)
 CIZGI = (51, 51, 58)
@@ -34,19 +34,43 @@ class Pencere:
     def __init__(self):
         pygame.init()
         masaustu = pygame.display.get_desktop_sizes()[0]
-        boy = min(TASARIM[1], int(masaustu[1] * 0.88))
-        self.pencere = pygame.display.set_mode((round(boy * TASARIM[0] / TASARIM[1]), boy), pygame.RESIZABLE)
+        if not all(masaustu):
+            masaustu = (1920, 1080)
+        en = min(YATAY[0], int(masaustu[0] * 0.88), int(masaustu[1] * 0.88 * YATAY[0] / YATAY[1]))
+        self.pencere = pygame.display.set_mode((en, round(en * YATAY[1] / YATAY[0])), pygame.RESIZABLE)
         pygame.display.set_caption("Pong: yapay zekâ")
-        self.ekran = pygame.Surface(TASARIM)
         self.yazi = {b: pygame.font.Font(None, b) for b in (22, 25, 28, 30, 34, 110)}
-        self.saha = pygame.Rect(20, 80, 680, 510)
-        self.ag = pygame.Rect(10, 650, 700, 400)
-        self.skala = pygame.Rect(90, 1070, 540, 14)
-        self.dugmeler = {ad: pygame.Rect(20 + i * 233, 1164, 214, 80) for i, ad in enumerate(("yz", "ben", "hiz"))}
+        self.tasarim = None
+        self._yerlesim()
         self._olcek = (1.0, (0, 0))
 
+    def _yerlesim(self):
+        """Pencere genişse saha solda, beyin sağda (1280x720); dikse beyin altta (720x1280)."""
+        pw, ph = self.pencere.get_size()
+        tasarim = YATAY if pw > ph * 1.1 else DIKEY
+        if tasarim == self.tasarim:
+            return
+        self.tasarim = tasarim
+        self.ekran = pygame.Surface(tasarim)
+        if tasarim == YATAY:
+            self.ust = (20, 80, 640, 34)  # bilgi satırı: sol kenar, orta yükseklik, genişlik, yazı boyu
+            self.saha = pygame.Rect(20, 114, 640, 480)
+            self.durum = (340, 621)
+            self.ag = pygame.Rect(690, 30, 570, 500)
+            self.skala = pygame.Rect(745, 548, 460, 12)
+            self.dugmeler = {ad: pygame.Rect(694 + i * 190, 622, 176, 70) for i, ad in enumerate(("yz", "ben", "hiz"))}
+            self.dugme_yazi = 25
+        else:
+            self.ust = (0, 44, 720, 34)
+            self.saha = pygame.Rect(20, 80, 680, 510)
+            self.durum = (360, 615)
+            self.ag = pygame.Rect(10, 650, 700, 400)
+            self.skala = pygame.Rect(90, 1070, 540, 14)
+            self.dugmeler = {ad: pygame.Rect(20 + i * 233, 1164, 214, 80) for i, ad in enumerate(("yz", "ben", "hiz"))}
+            self.dugme_yazi = 30
+
     def tasarim_noktasi(self, nokta):
-        """Penceredeki bir noktanın tasarımdaki (720x1280) yeri."""
+        """Penceredeki bir noktanın tasarımdaki yeri."""
         k, (ox, oy) = self._olcek
         return ((nokta[0] - ox) / k, (nokta[1] - oy) / k)
 
@@ -61,22 +85,24 @@ class Pencere:
 
     def ciz(self, oyun, ust, durum, dugme_yazilari, agirliklar=None, degerler=None, secim=-1, top_gorunur=True):
         """Bir kareyi çizer. ust: 3 bilgi yazısı; agirliklar/degerler/secim: beyin çizimi için (yoksa çizilmez)."""
+        self._yerlesim()
         e = self.ekran
         e.fill(ARKA)
+        x0, y, en, boy = self.ust
         for i, metin in enumerate(ust):
-            self._yaz(metin, 34, YAZI, (120 + i * 240, 44), "orta")
+            self._yaz(metin, boy, YAZI, (x0 + (i + 0.5) * en / 3, y), "orta")
         self._sahayi_ciz(oyun, top_gorunur)
-        self._yaz(durum, 22, SOLUK, (360, 615), "orta")
+        self._yaz(durum, 22, SOLUK, self.durum, "orta")
         if degerler is not None:
             self._beyni_ciz(agirliklar, degerler, secim)
         self._skalayi_ciz()
         fare = self.tasarim_noktasi(pygame.mouse.get_pos())
         for ad, kutu in self.dugmeler.items():
             pygame.draw.rect(e, DUGME_UST if kutu.collidepoint(fare) else DUGME, kutu, border_radius=14)
-            self._yaz(dugme_yazilari[ad], 30, YAZI, kutu.center, "orta")
+            self._yaz(dugme_yazilari[ad], self.dugme_yazi, YAZI, kutu.center, "orta")
         pw, ph = self.pencere.get_size()
-        k = min(pw / TASARIM[0], ph / TASARIM[1])
-        boyut = (round(TASARIM[0] * k), round(TASARIM[1] * k))
+        k = min(pw / self.tasarim[0], ph / self.tasarim[1])
+        boyut = (round(self.tasarim[0] * k), round(self.tasarim[1] * k))
         self._olcek = (k, ((pw - boyut[0]) // 2, (ph - boyut[1]) // 2))
         self.pencere.fill(ARKA)
         self.pencere.blit(pygame.transform.smoothscale(e, boyut), self._olcek[1])
