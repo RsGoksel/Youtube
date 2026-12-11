@@ -1,0 +1,113 @@
+"""Yapay zekâ tarafı: ödül, sinir ağı (beyin) ve öğrenme (PPO).
+
+Advanced not defteri bu dosyadaki "hücre" bölümlerini olduğu gibi gösterir; Basic not defteri aynı kodu
+yz.egit() ile görünmeden çalıştırır. Bölümleri değiştirirsen araclar/notebook_yap.py'yi yeniden çalıştır.
+"""
+# ── hücre: ice_aktar ──
+import time
+
+import numpy as np
+import torch
+from torch import nn
+
+# ── hücre: odul ──
+def odul(yedi, oldu, yaklasti):
+    """Her adımda her yılanın aldığı ödül. Girdiler 64 oyunun bu adımdaki olayları (0 ya da 1; yaklaştı için -1 de olabilir)."""
+    return 1.0 * yedi - 1.0 * oldu + 0.01 * yaklasti
+
+# ── hücre: beyin ──
+class Beyin(nn.Module):
+    """Sinir ağı: 11 sayı görür, 3 hamleye puan verir; yüksek puanlı hamle daha olası seçilir.
+
+    Yanında bir de değer ağı var: "bu durumdan sonra toplam ne kadar ödül gelir?" tahmini. Öğrenirken kullanılır;
+    oyunda yalnızca politika ağı çalışır.
+    """
+
+    def __init__(self, girdi=11, gizli=64, hamle=3):
+        super().__init__()
+        self.politika = nn.Sequential(nn.Linear(girdi, gizli), nn.Tanh(),
+                                      nn.Linear(gizli, gizli), nn.Tanh(),
+                                      nn.Linear(gizli, hamle))
+        self.deger = nn.Sequential(nn.Linear(girdi, gizli), nn.Tanh(),
+                                   nn.Linear(gizli, gizli), nn.Tanh(),
+                                   nn.Linear(gizli, 1))
+
+    def forward(self, gozlem):
+        hamle_dagilimi = torch.distributions.Categorical(logits=self.politika(gozlem))
+        return hamle_dagilimi, self.deger(gozlem).squeeze(-1)
+
+# ── hücre: egit ──
+def egit(beyin, ortam, adim, tur=128, devir=4, parca=2048, ogrenme_hizi=5e-4, gamma=0.97, lam=0.95, kirpma=0.2, merak=0.01):
+    """PPO: oyna, hangi hamlenin beklenenden iyi gittiğini hesapla, ağı biraz o yöne it, tekrarla.
+
+    gamma: gelecekteki ödüle verilen önem. merak: rastgele denemeye verilen pay (entropi).
+    """
+    optimizer = torch.optim.Adam(beyin.parameters(), lr=ogrenme_hizi, eps=1e-5)
+    gozlem = torch.as_tensor(ortam.sifirla())
+    skorlar, oynanan, rapor, baslangic = [], 0, adim // 20, time.time()
+    while oynanan < adim:
+        # 1) Oyna: `tur` adım boyunca bütün yılanların gördüğünü, yaptığını ve aldığı ödülü kaydet.
+        kayit = {"gozlem": [], "hamle": [], "logp": [], "deger": [], "odul": [], "bitti": []}
+        for _ in range(tur):
+            with torch.no_grad():
+                dagilim, deger = beyin(gozlem)
+                hamle = dagilim.sample()
+            yeni_gozlem, olay, biten_skorlar = ortam.adim(hamle.numpy())
+            kayit["gozlem"].append(gozlem)
+            kayit["hamle"].append(hamle)
+            kayit["logp"].append(dagilim.log_prob(hamle))
+            kayit["deger"].append(deger)
+            kayit["odul"].append(torch.as_tensor(odul(**olay)))
+            kayit["bitti"].append(torch.as_tensor(olay["oldu"]))
+            skorlar += biten_skorlar
+            gozlem = torch.as_tensor(yeni_gozlem)
+        oynanan += tur * ortam.oyun_sayisi
+        k = {ad: torch.stack(liste) for ad, liste in kayit.items()}
+
+        # 2) Avantaj: her hamle, değer ağının beklediğinden ne kadar iyi sonuç verdi? (GAE)
+        with torch.no_grad():
+            sonraki_deger = beyin(gozlem)[1]
+        avantaj, a = torch.zeros_like(k["odul"]), 0
+        for t in reversed(range(tur)):
+            devam = 1 - k["bitti"][t]  # oyun bittiyse sonrası bu oyuna ait değil
+            delta = k["odul"][t] + gamma * sonraki_deger * devam - k["deger"][t]
+            a = delta + gamma * lam * devam * a
+            avantaj[t], sonraki_deger = a, k["deger"][t]
+        hedef_deger = avantaj + k["deger"]
+
+        # 3) Öğren: avantajı yüksek hamleleri daha olası yap, ama tek seferde fazla değiştirme (kırpma).
+        veri = [k["gozlem"].flatten(0, 1), k["hamle"].flatten(), k["logp"].flatten(), avantaj.flatten(), hedef_deger.flatten()]
+        for _ in range(devir):
+            for i in torch.randperm(len(veri[1])).split(parca):
+                g, h, eski_logp, av, hedef = (x[i] for x in veri)
+                dagilim, deger = beyin(g)
+                oran = (dagilim.log_prob(h) - eski_logp).exp()
+                av = (av - av.mean()) / (av.std() + 1e-8)
+                politika_kaybi = -torch.min(oran * av, oran.clamp(1 - kirpma, 1 + kirpma) * av).mean()
+                deger_kaybi = ((deger - hedef) ** 2).mean()
+                kayip = politika_kaybi + 0.5 * deger_kaybi - merak * dagilim.entropy().mean()
+                optimizer.zero_grad()
+                kayip.backward()
+                nn.utils.clip_grad_norm_(beyin.parameters(), 0.5)
+                optimizer.step()
+
+        if oynanan >= rapor and skorlar:
+            son = skorlar[-100:]
+            print(f"{oynanan:>9,} adım  ortalama skor {np.mean(son):5.1f}  en iyi {max(son):3d}  "
+                  f"({time.time() - baslangic:3.0f} sn)", flush=True)
+            rapor += adim // 20
+    return skorlar
+# ── son ──
+
+
+def egit_ve_kaydet(oyun="Snake-Game", adim=1_000_000, yol=None, ad=None):
+    """Basic not defterinin tek satırlık eğitimi: ortamı aç, beyni eğit, oyuna yaz."""
+    from .ortam import GodotOrtami, beyni_kaydet
+
+    torch.set_num_threads(1)
+    ortam = GodotOrtami(oyun, oyun_sayisi=64)
+    beyin = Beyin(ortam.gozlem_sayisi, 64, ortam.hamle_sayisi)
+    skorlar = egit(beyin, ortam, adim)
+    ortam.kapat()
+    beyni_kaydet(beyin.politika, oyun, adim, skorlar, yol, ad)
+    return skorlar

@@ -16,6 +16,8 @@ var score := 0
 var steps_since_food := 0
 var starve_limit := W * H  # bu kadar adım yem yemezse oyun biter (0 = sınırsız)
 var rng := RandomNumberGenerator.new()
+var ate := false  # son adımda yem yedi mi
+var closer := 0  # son adımda yeme yaklaştı mı: 1 yaklaştı, -1 uzaklaştı, 0 yedi ya da öldü
 
 
 func reset() -> void:
@@ -46,26 +48,29 @@ func turn(action: int) -> Vector2i:
 	return dir
 
 
-## Bir adım ilerler ve ödülü döner: yem +1, ölüm -1, yeme yaklaşmak +0.01, uzaklaşmak -0.01.
-func step(new_dir: Vector2i) -> float:
+## Bir adım ilerler. Ödülü yapay zekâ tarafı (Python) bu adımın olaylarından hesaplar: ate, closer, alive.
+func step(new_dir: Vector2i) -> void:
+	ate = false
+	closer = 0
 	if not alive:
-		return 0.0
+		return
 	if new_dir != -dir:
 		dir = new_dir
 	var head := body[0] + dir
 	steps_since_food += 1
 	if blocked(head) or (starve_limit > 0 and steps_since_food > starve_limit):
 		alive = false
-		return -1.0
+		return
 	var before := _dist(body[0])
 	body.push_front(head)
 	if head == food:
+		ate = true
 		score += 1
 		steps_since_food = 0
 		_place_food()
-		return 1.0
+		return
 	body.pop_back()
-	return 0.01 if _dist(head) < before else -0.01
+	closer = 1 if _dist(head) < before else -1
 
 
 ## Yapay zekânın gördüğü 11 sayı: önde/sağda/solda engel var mı, hangi yöne gidiyor, yem ne tarafta.

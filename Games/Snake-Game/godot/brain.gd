@@ -2,7 +2,7 @@ extends RefCounted
 ## Colab'da eğitilen küçük sinir ağı. brain.json'daki ağırlıklarla oyunun içinde çalışır;
 ## Python ya da ek kütüphane gerekmez, bu yüzden web'de ve telefonda da çalışır.
 
-var layers: Array = []  # her katman: {"w": satır başına PackedFloat32Array, "b": PackedFloat32Array, "act": "tanh" | "none"}
+var layers: Array = []  # her katman: {"w": satır başına PackedFloat32Array, "b": PackedFloat32Array, "act": "tanh" | "relu" | "none"}
 var name := ""
 var inputs := 0  # ağın beklediği gözlem sayısı
 
@@ -39,7 +39,11 @@ func act(obs: PackedFloat32Array) -> int:
 			var s := b[j]
 			for i in x.size():
 				s += row[i] * x[i]
-			y[j] = tanh(s) if l["act"] == "tanh" else s
+			if l["act"] == "tanh":
+				s = tanh(s)
+			elif l["act"] == "relu":
+				s = maxf(s, 0.0)
+			y[j] = s
 		x = y
 	var best := 0
 	for j in x.size():

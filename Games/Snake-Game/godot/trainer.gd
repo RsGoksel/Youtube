@@ -1,12 +1,14 @@
 extends RefCounted
 ## Eğitim köprüsü. Oyun ekransız (--headless) açılır ve Python'a (yz/ortam.py) TCP ile bağlanır.
-## Tek Godot süreci N oyunu aynı anda oynatır: Python her adımda N hamle yollar, N gözlem ve ödül alır.
+## Tek Godot süreci N oyunu aynı anda oynatır: Python her adımda N hamle yollar, N gözlem ve olay alır.
+## Ödülü Python bu olaylardan hesaplar.
 ##
 ## Mesajlar (little-endian):
 ##   Godot -> Python, bağlanınca:  int32 N, int32 gözlem boyu, int32 hamle sayısı
 ##   Python -> Godot:  0 = hepsini baştan başlat | 1 + N bayt hamle = bir adım | 2 = kapat
 ##   Godot -> Python:  N x gözlem float32 (sıfırlama ve adımdan sonra)
-##                     adımdan sonra ayrıca: N float32 ödül, N bayt bitti mi, N int32 biten oyunun skoru
+##                     adımdan sonra ayrıca: N bayt yem yedi mi, N bayt öldü mü, N int8 yeme yaklaştı mı (1 / -1 / 0),
+##                     N int32 biten oyunun skoru
 
 const Snake = preload("res://snake_game.gd")
 
@@ -62,22 +64,27 @@ func run(args: PackedStringArray) -> void:
 			if got[0] != OK:
 				break
 			var actions: PackedByteArray = got[1]
-			var rewards := PackedFloat32Array()
-			var dones := PackedByteArray()
+			var ate := PackedByteArray()
+			var died := PackedByteArray()
+			var closer := PackedByteArray()
 			var scores := PackedInt32Array()
-			rewards.resize(n)
-			dones.resize(n)
+			ate.resize(n)
+			died.resize(n)
+			closer.resize(n)
 			scores.resize(n)
 			for i in n:
 				var g = games[i]
-				rewards[i] = g.step(g.turn(actions[i]))
+				g.step(g.turn(actions[i]))
+				ate[i] = 1 if g.ate else 0
+				closer[i] = g.closer & 0xFF  # -1 -> 255; Python int8 olarak okur
 				if not g.alive:
-					dones[i] = 1
+					died[i] = 1
 					scores[i] = g.score
 					g.reset()
 			var out := _observe_all(games).to_byte_array()
-			out.append_array(rewards.to_byte_array())
-			out.append_array(dones)
+			out.append_array(ate)
+			out.append_array(died)
+			out.append_array(closer)
 			out.append_array(scores.to_byte_array())
 			tcp.put_data(out)
 		else:

@@ -1,126 +1,167 @@
-"""Snake-Game'in Colab not defterini üretir: Games/Snake-Game/Snake-Game.ipynb
+"""Snake-Game'in iki Colab not defterini üretir: Basic/ (kod görünmez) ve Advanced/ (yapay zekâ kodu görünür).
 
-Not defterinde yalnızca yılanın kuralları (snake_game.gd) ve yapay zekâ kodu görünür; Godot tarafını
-(ekran, web sürümü, eğitim köprüsü) Colab bu repodan çeker. Kuralları değiştirdikten sonra bunu yeniden çalıştır.
+Advanced'deki Python kodu yz/ogren.py'nin "hücre" bölümlerinden alınır; Basic aynı kodu yz.egit() ile çalıştırır.
+Bu yüzden ikisi hep aynı yapay zekâyı eğitir. ogren.py'yi değiştirdikten sonra bunu yeniden çalıştır.
 
 kullanım: python araclar/notebook_yap.py   (Games klasöründen)
 """
 import ast
 import json
 import os
+import re
 
 GAMES = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = "https://github.com/RsGoksel/Youtube"
 OYUN = "Snake-Game"
-CIKTI = os.path.join(GAMES, OYUN, f"{OYUN}.ipynb")
+COLAB = f"https://colab.research.google.com/github/RsGoksel/Youtube/blob/main/Games/{OYUN}"
+
+KURULUM = f"""!git -C Youtube pull -q 2>/dev/null || git clone -q --depth 1 {REPO}
+import sys; sys.path.insert(0, "/content/Youtube/Games")
+import yz
+yz.kur()"""
+
+BOYUT = """genislik = 450  # @param {type:"slider", min:300, max:1200, step:10}
+yukseklik = 800  # @param {type:"slider", min:400, max:1400, step:10}"""
+
+ADIM = 'adim = 1000000  # @param {type:"slider", min:100000, max:3000000, step:100000}'
 
 
 def md(text):
     return {"cell_type": "markdown", "metadata": {}, "source": text.strip("\n").splitlines(True)}
 
 
-def code(text):
-    return {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [],
+def code(text, gizli=False):
+    meta = {"cellView": "form"} if gizli else {}
+    return {"cell_type": "code", "execution_count": None, "metadata": meta, "outputs": [],
             "source": text.strip("\n").splitlines(True)}
 
 
-INTRO = f"""
-# Yılan: yapay zekâ oynamayı kendi kendine öğreniyor
+def bolumler():
+    """yz/ogren.py'deki '# ── hücre: ad ──' bölümleri."""
+    text = open(os.path.join(GAMES, "yz", "ogren.py"), encoding="utf-8").read()
+    parts = re.split(r"^# ── (?:hücre: )?(\w+) ──\n", text, flags=re.M)
+    return {parts[i]: parts[i + 1].strip("\n") for i in range(1, len(parts) - 1, 2)}
 
-Godot'da yazılmış bir yılan oyunu ve onu oynamayı öğrenen küçük bir sinir ağı. Oyun bu sayfanın içinde açılır.
 
-**Çalıştırmak için:** üstteki menüden **Çalışma zamanı → Tümünü çalıştır** (Runtime → Run all).
-"Bu not defteri Google tarafından yazılmadı" uyarısı çıkarsa **Yine de çalıştır**'a bas. GPU gerekmez.
+def basic():
+    return [
+        md(f"""
+# Yılan: yapay zekâ oynamayı öğreniyor
 
-Burada yalnızca yılanın kuralları ve yapay zekâ var. Oyunun ekranı, web sürümü ve eğitim köprüsü
-[{REPO.removeprefix("https://")}]({REPO}/tree/main/Games)'da.
-"""
+1. **Oyunu aç:** hazır yapay zekâ oynar. **Ben oynayayım**'a basıp sen de oyna.
+2. **Kendi yapay zekânı eğit:** yaklaşık 1 dakika; sonra senin eğittiğin yapay zekâ oynar.
 
-SETUP = f"""
-# @title 1. Kurulum (yaklaşık 1 dakika)
-!test -d Youtube || git clone -q --depth 1 {REPO}
-import sys; sys.path.insert(0, "/content/Youtube/Games")
-import yz
-yz.kur()
-"""
-
-RULES_MD = """
-## 2. Yılanın kuralları
-
-Oyunun bütün mantığı aşağıdaki hücrede. Godot'nun dili GDScript, Python'a çok benzer.
-
-- `step`: yılan bir adım ilerler. Yem yerse +1, ölürse −1 ödül alır.
-- `observe`: yapay zekânın gördüğü 11 sayı.
-
-Değiştirip **Tümünü çalıştır**'a basarsan oyun da eğitim de yeni kurallarla çalışır.
-Gözlem sayısını değiştirirsen hazır yapay zekâ uymaz; önce 4. adımda yeniden eğit.
-"""
-
-PLAY = f"""
-# @title 3. Oyna: hazır yapay zekâ oynuyor
-# "Ben oynayayım" ile sen oyna: telefonda parmağını kaydır; bilgisayarda önce oyuna bir kez tıkla, sonra oklar ya da WASD.
-genislik = 450  # @param {{type:"slider", min:300, max:1200, step:10}}
-yukseklik = 800  # @param {{type:"slider", min:400, max:1400, step:10}}
+Hücrenin solundaki ▶ düğmesine bas. "Google tarafından yazılmadı" uyarısında **Yine de çalıştır** de.
+Kodu görmek istersen: [Advanced sürüm]({COLAB}/Advanced/{OYUN}-Advanced.ipynb)
+"""),
+        code(f"""
+# @title 1. Oyunu aç (ilk seferde yaklaşık 1 dakika)
+{BOYUT}
+{KURULUM}
 yz.oyunu_goster("{OYUN}", genislik, yukseklik)
-"""
-
-EXPLAIN = """
-## Yapay zekâ nasıl öğreniyor?
-
-- **Gördüğü 11 sayı:** önünde, sağında, solunda engel var mı; hangi yöne gidiyor; yem ne tarafta.
-- **Yapabildiği 3 şey:** düz git, sağa dön, sola dön.
-- **Öğrenme:** oyun ekransız açılır, 64 yılan aynı anda oynar. Ağ (11 → 64 → 64 → 3) hangi hamlenin daha çok
-  ödül getirdiğini deneyerek öğrenir (PPO, Stable-Baselines3). Bitince ağırlıklar oyunun okuduğu `brain.json`'a yazılır
-  ve oyun yapay zekâyı senin tarayıcında çalıştırır.
-"""
-
-TRAIN = f"""
-# @title 4. Kendi yapay zekânı eğit
-adim = 1000000  # @param {{type:"slider", min:100000, max:3000000, step:100000}}
-
-from stable_baselines3 import PPO
-
-ortam = yz.godot_ortami("{OYUN}", oyun_sayisi=64)  # oyun ekransız açılır, 64 yılan aynı anda oynar
-model = PPO("MlpPolicy", ortam,
-            policy_kwargs=dict(net_arch=[64, 64]),  # ağ: 11 gözlem -> 64 -> 64 -> 3 hamle
-            n_steps=128, batch_size=2048, n_epochs=4, learning_rate=5e-4, gamma=0.97, ent_coef=0.01, device="cpu")
-model.learn(adim, callback=yz.Ilerleme(adim))  # deneyerek öğrenir, arada ortalama skoru yazar
-yz.beyni_kaydet(model, "{OYUN}")  # ağırlıkları oyunun okuduğu brain.json'a yazar
-ortam.close()
-"""
-
-WATCH = f"""
-# @title 5. Senin yapay zekân oynuyor
-# Oyunun altındaki yazı senin eğitiminin tarihini ve ortalama skorunu gösterir.
+""", gizli=True),
+        code(f"""
+# @title 2. Kendi yapay zekânı eğit ve oynat
+{ADIM}
+yz.egit("{OYUN}", adim)
 yz.oyunu_goster("{OYUN}", genislik, yukseklik)
-"""
+""", gizli=True),
+    ]
 
-TINKER = """
+
+def advanced():
+    b = bolumler()
+    return [
+        md(f"""
+# Yılan: yapay zekâ oynamayı öğreniyor (Advanced)
+
+Oyunun kendisi (Godot) ve kurulum gizli. Burada yalnızca yapay zekâ var, hepsi Python ve PyTorch:
+ne gördüğü, neyle ödüllendirildiği, beyni ve nasıl öğrendiği.
+
+**Çalıştırmak için:** **Çalışma zamanı → Tümünü çalıştır**. "Google tarafından yazılmadı" uyarısında **Yine de çalıştır** de.
+Yalnızca oynamak istersen: [Basic sürüm]({COLAB}/Basic/{OYUN}-Basic.ipynb)
+"""),
+        code(f"""
+# @title 1. Kurulum ve oyun (hazır yapay zekâ oynuyor)
+{BOYUT}
+{KURULUM}
+yz.oyunu_goster("{OYUN}", genislik, yukseklik)
+""", gizli=True),
+        md("""
+## 2. Ortam: yapay zekâ oyunu nasıl görüyor?
+
+Oyun ekransız açılır ve 64 yılan aynı anda oynar. Her yılan her adımda 11 sayı görür (hepsi 0 ya da 1):
+
+| Sayı | Anlamı |
+|---|---|
+| 0, 1, 2 | Önünde, sağında, solunda engel (duvar ya da kendi gövdesi) var mı |
+| 3, 4, 5, 6 | Hangi yöne gidiyor: yukarı, sağ, aşağı, sol |
+| 7, 8, 9, 10 | Yem nerede: yukarıda, sağda, aşağıda, solda |
+
+Yapabildiği 3 şey: **0** düz git, **1** sağa dön, **2** sola dön.
+Her adımdan sonra oyun olanları bildirir: yem **yedi** mi, **öldü** mü, yeme **yaklaştı** mı (1) uzaklaştı mı (−1).
+"""),
+        code(f"""
+ortam = yz.GodotOrtami("{OYUN}", oyun_sayisi=64)
+gozlem = ortam.sifirla()
+print("gözlem:", gozlem.shape, " ilk yılanın gördüğü:", gozlem[0])
+"""),
+        md("""
+## 3. Ödül: yapay zekâya neyin iyi olduğunu söyleyen tek şey
+
+Yapay zekâ kuralları bilmez; yalnızca bu sayıyı büyütmeye çalışır. Değiştirirsen davranışı da değişir.
+"""),
+        code(b["odul"]),
+        md("""
+## 4. Beyin: sinir ağı
+
+11 sayı girer, 3 hamlenin puanı çıkar: 11 → 64 → 64 → 3.
+"""),
+        code(b["ice_aktar"] + "\n\n\n" + b["beyin"]),
+        md("""
+## 5. Öğrenme: PPO
+
+Her turda 64 yılan 128 adım oynar. Sonra her hamle için "beklenenden iyi mi gitti?" hesaplanır ve ağ,
+iyi giden hamleleri biraz daha olası yapacak şekilde güncellenir. Bu, binlerce kez tekrar eder.
+"""),
+        code(b["egit"]),
+        code(f"""
+# @title 6. Eğit
+{ADIM}
+beyin = Beyin(ortam.gozlem_sayisi, 64, ortam.hamle_sayisi)
+skorlar = egit(beyin, ortam, adim)
+yz.beyni_kaydet(beyin.politika, "{OYUN}", adim, skorlar)  # ağırlıkları oyunun okuduğu dosyaya yazar
+"""),
+        code(f"""
+# @title 7. Senin yapay zekân oynuyor
+yz.oyunu_goster("{OYUN}", genislik, yukseklik)
+""", gizli=True),
+        md("""
 ## Kurcalamak istersen
 
-- **Daha uzun eğit:** 4. adımdaki kaydırıcı.
-- **Ödülleri değiştir:** 2. adımda `step`. Örneğin yeme yaklaşma ödülünü kaldır; öğrenme ne kadar yavaşlıyor?
-- **Yapay zekâya daha fazlasını göster:** 2. adımda `observe` ve `OBS_SIZE`, sonra yeniden eğit.
-- **Ağın boyu:** 4. adımda `net_arch`.
-"""
+- **Ödül:** yeme yaklaşma ödülünü sil (`0.01 * yaklasti`). Öğrenme ne kadar yavaşlıyor?
+- **Beyin:** `gizli=64` yerine 16 ya da 256 dene; `nn.Tanh()` yerine `nn.ReLU()` dene.
+- **Öğrenme:** `ogrenme_hizi`, `gamma` (geleceğe verilen önem), `merak` (rastgele deneme payı).
+
+Değiştirdiğin hücreyi ve 6, 7. hücreleri yeniden çalıştır.
+"""),
+    ]
 
 
-def main():
-    rules = open(os.path.join(GAMES, OYUN, "snake_game.gd"), encoding="utf-8").read().rstrip("\n")
-    cells = [md(INTRO), code(SETUP), md(RULES_MD), code(f"%%writefile /content/Youtube/Games/{OYUN}/snake_game.gd\n{rules}"),
-             code(PLAY), md(EXPLAIN), code(TRAIN), code(WATCH), md(TINKER)]
-    for c in cells:  # Python hücreleri sözdizimi açısından geçerli mi ("!" kabuk satırları ve %%writefile hariç)
-        src = "".join(c["source"])
-        if c["cell_type"] == "code" and not src.startswith("%%"):
-            ast.parse("\n".join("pass" if s.startswith("!") else s for s in src.splitlines()))
+def yaz(cells, yol):
+    for c in cells:  # Python hücreleri sözdizimi açısından geçerli mi ("!" kabuk satırları hariç)
+        if c["cell_type"] == "code":
+            ast.parse("\n".join("pass" if s.startswith("!") else s for s in "".join(c["source"]).splitlines()))
     nb = {"nbformat": 4, "nbformat_minor": 0,
           "metadata": {"colab": {"provenance": []}, "kernelspec": {"name": "python3", "display_name": "Python 3"},
                        "language_info": {"name": "python"}},
           "cells": cells}
-    with open(CIKTI, "w", encoding="utf-8") as f:
+    os.makedirs(os.path.dirname(yol), exist_ok=True)
+    with open(yol, "w", encoding="utf-8") as f:
         json.dump(nb, f, ensure_ascii=False, indent=1)
-    print(f"yazıldı: {os.path.relpath(CIKTI, GAMES)} ({os.path.getsize(CIKTI) // 1024} KB)")
+    print(f"yazıldı: {os.path.relpath(yol, GAMES)} ({os.path.getsize(yol) // 1024} KB, {len(cells)} hücre)")
 
 
 if __name__ == "__main__":
-    main()
+    yaz(basic(), os.path.join(GAMES, OYUN, "Basic", f"{OYUN}-Basic.ipynb"))
+    yaz(advanced(), os.path.join(GAMES, OYUN, "Advanced", f"{OYUN}-Advanced.ipynb"))

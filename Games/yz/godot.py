@@ -1,8 +1,6 @@
 """Godot tarafı: Godot'yu kurar, oyunun web sürümünü üretir ve Colab hücresinde gösterir."""
-import contextlib
 import gzip
 import hashlib
-import importlib.util
 import io
 import os
 import shutil
@@ -22,8 +20,13 @@ WEB = os.environ.get("YZ_WEB", "/content/oyun_web")
 PORT = 8000
 
 
+def proje_klasoru(oyun):
+    """Oyunun Godot projesi: Games/<oyun>/godot"""
+    return os.path.join(KOK, oyun, "godot")
+
+
 def kur():
-    """Godot'yu ve eğitim kütüphanesini kurar (Colab'da yaklaşık 1 dakika)."""
+    """Godot'yu kurar (Colab'da yaklaşık 1 dakika). Eğitim için gereken PyTorch Colab'da zaten var."""
     if not os.path.exists(GODOT):
         print("Godot indiriliyor (63 MB)...")
         zip_yolu = GODOT + ".zip"
@@ -36,20 +39,14 @@ def kur():
     if not os.path.exists(os.path.join(_sablon_klasoru(), "web_nothreads_release.zip")):
         print("Godot web şablonu indiriliyor (1,3 GB'lık paketin içinden yalnızca 10 MB)...")
         _web_sablonu_indir()
-    if importlib.util.find_spec("stable_baselines3") is None:
-        print("Eğitim kütüphanesi kuruluyor...")
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "stable-baselines3"], check=True)
-    # Colab'daki TensorFlow ve eski gym paketleri ilk içe aktarmada anlamsız uyarılar yazar; onları burada yutuyoruz.
-    os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
+    # Colab'ın kendi kütüphanesi her hücrede anlamsız bir uyarı yazıyor; onu gizle.
     warnings.filterwarnings("ignore", category=DeprecationWarning, module="jupyter_client")
-    with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
-        import stable_baselines3.common.vec_env  # noqa: F401
     print("Kurulum tamam.")
 
 
 def derle(oyun="Snake-Game"):
     """Oyunun web sürümünü üretir. Kodu değişmediyse önceki sürümü kullanır."""
-    proje, hedef = os.path.join(KOK, oyun), os.path.join(WEB, oyun)
+    proje, hedef = proje_klasoru(oyun), os.path.join(WEB, oyun)
     imza = _imza(proje)
     imza_dosyasi = os.path.join(hedef, ".imza")
     if os.path.exists(imza_dosyasi) and open(imza_dosyasi).read() == imza:
@@ -74,21 +71,11 @@ def derle(oyun="Snake-Game"):
 
 def oyunu_goster(oyun="Snake-Game", genislik=450, yukseklik=800):
     """Oyunu bu hücrenin içinde açar. Oyun senin tarayıcında çalışır; Colab yalnızca dosyaları sunar."""
-    from IPython.display import Javascript, display
+    from google.colab import output
 
     derle(oyun)
     _sunucuyu_baslat()
-    display(Javascript(f"""
-    (async () => {{
-      const f = document.createElement("iframe");
-      f.src = new URL("{oyun}/index.html", await google.colab.kernel.proxyPort({PORT})).href;
-      f.width = {int(genislik)};
-      f.height = {int(yukseklik)};
-      f.style.border = "0";
-      f.allow = "autoplay; fullscreen; gamepad";
-      document.body.appendChild(f);
-    }})();
-    """))
+    output.serve_kernel_port_as_iframe(PORT, path=f"/{oyun}/index.html", width=int(genislik), height=int(yukseklik))
 
 
 def _kod_hatasi_var_mi(proje):
