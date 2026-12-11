@@ -27,8 +27,10 @@ func load_json(text: String) -> bool:
 	return true
 
 
-## Gözlemden hamle seçer: en yüksek puanlı çıkış (0 düz, 1 sağ, 2 sol).
-func act(obs: PackedFloat32Array) -> int:
+## Ağı çalıştırır ve her katmanın değerlerini döner: [girdi, gizli katmanlar..., çıktı puanları].
+## Ekrandaki ağ çizimi bu değerlerle renklenir.
+func forward(obs: PackedFloat32Array) -> Array:
+	var values := [obs]
 	var x := obs
 	for l in layers:
 		var b: PackedFloat32Array = l["b"]
@@ -44,9 +46,15 @@ func act(obs: PackedFloat32Array) -> int:
 			elif l["act"] == "relu":
 				s = maxf(s, 0.0)
 			y[j] = s
+		values.append(y)
 		x = y
-	var best := 0
-	for j in x.size():
-		if x[j] > x[best]:
-			best = j
-	return best
+	return values
+
+
+## En yüksek puanlı çıkışın sırası (0 düz, 1 sağ, 2 sol).
+static func best(scores: PackedFloat32Array) -> int:
+	var b := 0
+	for j in scores.size():
+		if scores[j] > scores[b]:
+			b = j
+	return b

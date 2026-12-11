@@ -23,7 +23,7 @@ defteri var: **Basic** (kod yok, oyna ve eğit) ve **Advanced** (yapay zekâ kod
 
 ```
 pip install torch numpy
-YZ_GODOT=<Godot programının yolu> python egit.py --adim 2000000 --hazir
+YZ_GODOT=<Godot programının yolu> python egit.py --adim 3000000 --hazir
 ```
 
-`--hazir` sonucu oyunun hazır yapay zekâsı yapar. Mac'te (M3 Pro) 2 milyon adım yaklaşık 25 saniye sürer, ortalama skor 25.
+`--hazir` sonucu oyunun hazır yapay zekâsı yapar. Mac'te (M3 Pro) 3 milyon adım yaklaşık 36 saniye sürer, ortalama skor 24.

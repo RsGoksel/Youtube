@@ -48,7 +48,8 @@ def basic():
         md(f"""
 # Yılan: yapay zekâ oynamayı öğreniyor
 
-1. **Oyunu aç:** hazır yapay zekâ oynar. **Ben oynayayım**'a basıp sen de oyna.
+1. **Oyunu aç:** hazır yapay zekâ oynar. Altında beyni canlı çizilir: düğümler o anki değerine göre maviden
+   kırmızıya döner, seçtiği hamle beyaz halkalıdır. **Ben oynayayım**'a basıp sen de oyna.
 2. **Kendi yapay zekânı eğit:** yaklaşık 1 dakika; sonra senin eğittiğin yapay zekâ oynar.
 
 Hücrenin solundaki ▶ düğmesine bas. "Google tarafından yazılmadı" uyarısında **Yine de çalıştır** de.
@@ -115,7 +116,8 @@ Yapay zekâ kuralları bilmez; yalnızca bu sayıyı büyütmeye çalışır. De
         md("""
 ## 4. Beyin: sinir ağı
 
-11 sayı girer, 3 hamlenin puanı çıkar: 11 → 64 → 64 → 3.
+11 sayı girer, 3 hamlenin puanı çıkar: 11 → 16 → 8 → 3. Oyunun altında çizilen ağ budur: düğümlerin rengi o anki
+değerleri, çizgilerin parlaklığı bağlantıdan geçen sinyali gösterir.
 """),
         code(b["ice_aktar"] + "\n\n\n" + b["beyin"]),
         md("""
@@ -128,7 +130,7 @@ iyi giden hamleleri biraz daha olası yapacak şekilde güncellenir. Bu, binlerc
         code(f"""
 # @title 6. Eğit
 {ADIM}
-beyin = Beyin(ortam.gozlem_sayisi, 64, ortam.hamle_sayisi)
+beyin = Beyin(ortam.gozlem_sayisi, hamle=ortam.hamle_sayisi)
 skorlar = egit(beyin, ortam, adim)
 yz.beyni_kaydet(beyin.politika, "{OYUN}", adim, skorlar)  # ağırlıkları oyunun okuduğu dosyaya yazar
 """),
@@ -140,7 +142,8 @@ yz.oyunu_goster("{OYUN}", genislik, yukseklik)
 ## Kurcalamak istersen
 
 - **Ödül:** yeme yaklaşma ödülünü sil (`0.01 * yaklasti`). Öğrenme ne kadar yavaşlıyor?
-- **Beyin:** `gizli=64` yerine 16 ya da 256 dene; `nn.Tanh()` yerine `nn.ReLU()` dene.
+- **Beyin:** `gizli=(16, 8)` yerine `(32, 16)` ya da `(8,)` dene; oyundaki çizim ağın yeni boyuna uyar.
+  `ag()` içinde `nn.Tanh()` yerine `nn.ReLU()` de deneyebilirsin.
 - **Öğrenme:** `ogrenme_hizi`, `gamma` (geleceğe verilen önem), `merak` (rastgele deneme payı).
 
 Değiştirdiğin hücreyi ve 6, 7. hücreleri yeniden çalıştır.

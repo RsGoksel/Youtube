@@ -21,7 +21,7 @@ args = ap.parse_args()
 torch.manual_seed(1)
 torch.set_num_threads(1)
 ortam = yz.GodotOrtami(args.oyun, oyun_sayisi=64)
-beyin = Beyin(ortam.gozlem_sayisi, 64, ortam.hamle_sayisi)
+beyin = Beyin(ortam.gozlem_sayisi, hamle=ortam.hamle_sayisi)
 skorlar = egit(beyin, ortam, args.adim)
 ortam.kapat()
 yol, ad = args.cikti, None

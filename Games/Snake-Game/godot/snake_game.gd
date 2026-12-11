@@ -7,6 +7,10 @@ const H := 15
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]  # saat yönünde
 const OBS_SIZE := 11
 const N_ACTIONS := 3  # 0 düz git, 1 sağa dön, 2 sola dön
+# Ekrandaki ağ çiziminde girdi ve çıktıların adları (observe() ve turn() ile aynı sırada)
+const OBS_NAMES: PackedStringArray = ["önde engel", "sağda engel", "solda engel", "yön yukarı", "yön sağ", "yön aşağı",
+		"yön sol", "yem yukarıda", "yem sağda", "yem aşağıda", "yem solda"]
+const ACTION_NAMES: PackedStringArray = ["düz", "sağa", "sola"]
 
 var body: Array[Vector2i] = []  # body[0] baş
 var dir := Vector2i.RIGHT

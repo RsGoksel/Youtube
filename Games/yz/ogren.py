@@ -16,28 +16,33 @@ def odul(yedi, oldu, yaklasti):
     return 1.0 * yedi - 1.0 * oldu + 0.01 * yaklasti
 
 # ── hücre: beyin ──
+def ag(girdi, gizli, cikti):
+    """Katmanları sırayla bağlar: girdi -> gizli katmanlar (her birinin ardından tanh) -> çıktı."""
+    katmanlar, onceki = [], girdi
+    for n in gizli:
+        katmanlar += [nn.Linear(onceki, n), nn.Tanh()]
+        onceki = n
+    return nn.Sequential(*katmanlar, nn.Linear(onceki, cikti))
+
+
 class Beyin(nn.Module):
     """Sinir ağı: 11 sayı görür, 3 hamleye puan verir; yüksek puanlı hamle daha olası seçilir.
 
-    Yanında bir de değer ağı var: "bu durumdan sonra toplam ne kadar ödül gelir?" tahmini. Öğrenirken kullanılır;
-    oyunda yalnızca politika ağı çalışır.
+    Oyunda ekranda çizilen ağ `politika`dır (11 -> 16 -> 8 -> 3). Yanındaki değer ağı "bu durumdan sonra toplam ne kadar
+    ödül gelir?" diye tahmin eder; yalnızca öğrenirken kullanılır, oyuna gitmez.
     """
 
-    def __init__(self, girdi=11, gizli=64, hamle=3):
+    def __init__(self, girdi=11, gizli=(16, 8), hamle=3):
         super().__init__()
-        self.politika = nn.Sequential(nn.Linear(girdi, gizli), nn.Tanh(),
-                                      nn.Linear(gizli, gizli), nn.Tanh(),
-                                      nn.Linear(gizli, hamle))
-        self.deger = nn.Sequential(nn.Linear(girdi, gizli), nn.Tanh(),
-                                   nn.Linear(gizli, gizli), nn.Tanh(),
-                                   nn.Linear(gizli, 1))
+        self.politika = ag(girdi, gizli, hamle)
+        self.deger = ag(girdi, (64, 64), 1)
 
     def forward(self, gozlem):
         hamle_dagilimi = torch.distributions.Categorical(logits=self.politika(gozlem))
         return hamle_dagilimi, self.deger(gozlem).squeeze(-1)
 
 # ── hücre: egit ──
-def egit(beyin, ortam, adim, tur=128, devir=4, parca=2048, ogrenme_hizi=5e-4, gamma=0.97, lam=0.95, kirpma=0.2, merak=0.01):
+def egit(beyin, ortam, adim, tur=128, devir=4, parca=2048, ogrenme_hizi=1e-3, gamma=0.97, lam=0.95, kirpma=0.2, merak=0.01):
     """PPO: oyna, hangi hamlenin beklenenden iyi gittiğini hesapla, ağı biraz o yöne it, tekrarla.
 
     gamma: gelecekteki ödüle verilen önem. merak: rastgele denemeye verilen pay (entropi).
@@ -106,7 +111,7 @@ def egit_ve_kaydet(oyun="Snake-Game", adim=1_000_000, yol=None, ad=None):
 
     torch.set_num_threads(1)
     ortam = GodotOrtami(oyun, oyun_sayisi=64)
-    beyin = Beyin(ortam.gozlem_sayisi, 64, ortam.hamle_sayisi)
+    beyin = Beyin(ortam.gozlem_sayisi, hamle=ortam.hamle_sayisi)
     skorlar = egit(beyin, ortam, adim)
     ortam.kapat()
     beyni_kaydet(beyin.politika, oyun, adim, skorlar, yol, ad)
