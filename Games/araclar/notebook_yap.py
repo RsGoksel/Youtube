@@ -25,6 +25,22 @@ yukseklik = 560  # @param {type:"slider", min:300, max:1400, step:10}"""
 
 ADIM = 'adim = 1000000  # @param {type:"slider", min:100000, max:3000000, step:100000}'
 
+# Oyun ekranının numaralı görseli ve açıklaması (görsel repoda: Snake-Game/gorseller/ekran.jpg)
+EKRAN = f"""
+![Oyun ekranı](https://raw.githubusercontent.com/RsGoksel/Youtube/main/Games/{OYUN}/gorseller/ekran.jpg)
+
+| | Ekranda ne var? |
+|:-:|---|
+| **1** | Kaçıncı oyun, skor (yenen yem) ve kalan hamle: yem yemezse kaç adım sonra açlıktan ölür |
+| **2** | Tahta: yeşil yılan (açık yeşil olan baş), kırmızı yem |
+| **3** | Yapay zekânın gördüğü 11 sayı: önünde, sağında, solunda engel var mı; hangi yöne gidiyor; yem nerede |
+| **4** | Gizli katmanlar (16 ve 8 nöron). Çizgiler bağlantılar; ne kadar parlaksa o kadar güçlü sinyal geçiyor |
+| **5** | Karar: düz, sağa, sola. Beyaz halka yapay zekânın seçtiği hamle |
+| **6** | Renkler: mavi düşük, kırmızı yüksek |
+| **7** | Yapay zekâ oynasın, sen oyna, hız (1x, 3x, 10x) |
+| **8** | Şu an hangi yapay zekâ oynuyor: hazır olan ya da senin eğittiğin |
+"""
+
 
 def md(text):
     return {"cell_type": "markdown", "metadata": {}, "source": text.strip("\n").splitlines(True)}
@@ -48,10 +64,9 @@ def basic():
         md(f"""
 # Yılan: yapay zekâ oynamayı öğreniyor
 
-1. **Oyunu aç:** hazır yapay zekâ oynar. Altında beyni canlı çizilir: düğümler o anki değerine göre maviden
-   kırmızıya döner, seçtiği hamle beyaz halkalıdır. **Ben oynayayım**'a basıp sen de oyna.
+1. **Oyunu aç:** hazır yapay zekâ oynar, yanında beyni canlı çizilir. **Ben oynayayım**'a basıp sen de oyna.
 2. **Kendi yapay zekânı eğit:** yaklaşık 1 dakika; sonra senin eğittiğin yapay zekâ oynar.
-
+{EKRAN}
 Pencere genişse beyin oyunun sağında, dikse altında görünür; boyutu 1. hücredeki kaydırıcılarla ayarla
 (telefonda genişlik 400, yükseklik 720 iyi gider). Hücrenin solundaki ▶ düğmesine bas. "Google tarafından yazılmadı" uyarısında **Yine de çalıştır** de.
 Sayfayı yenilersen oyun kaybolur; 1. hücreyi yeniden çalıştırman yeter. Değişikliklerini saklamak için: **Dosya → Drive'a kopya kaydet**.
@@ -80,7 +95,7 @@ def advanced():
 
 Oyunun kendisi (Godot) ve kurulum gizli. Burada yalnızca yapay zekâ var, hepsi Python ve PyTorch:
 ne gördüğü, neyle ödüllendirildiği, beyni ve nasıl öğrendiği.
-
+{EKRAN}
 **Çalıştırmak için:** **Çalışma zamanı → Tümünü çalıştır**. "Google tarafından yazılmadı" uyarısında **Yine de çalıştır** de.
 Sayfayı yenilersen oyun kaybolur; 1. hücreyi yeniden çalıştırman yeter. Değişikliklerini saklamak için: **Dosya → Drive'a kopya kaydet**.
 Yalnızca oynamak istersen: [Basic sürüm]({COLAB}/Basic/{OYUN}-Basic.ipynb)
