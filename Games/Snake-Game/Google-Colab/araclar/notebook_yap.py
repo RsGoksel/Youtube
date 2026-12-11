@@ -3,20 +3,21 @@
 Advanced'deki Python kodu yz/ogren.py'nin "hücre" bölümlerinden alınır; Basic aynı kodu yz.egit() ile çalıştırır.
 Bu yüzden ikisi hep aynı yapay zekâyı eğitir. ogren.py'yi değiştirdikten sonra bunu yeniden çalıştır.
 
-kullanım: python araclar/notebook_yap.py   (Games klasöründen)
+kullanım: python araclar/notebook_yap.py   (Google-Colab klasöründen)
 """
 import ast
 import json
 import os
 import re
 
-GAMES = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Snake-Game/Google-Colab
 REPO = "https://github.com/RsGoksel/Youtube"
 OYUN = "Snake-Game"
-COLAB = f"https://colab.research.google.com/github/RsGoksel/Youtube/blob/main/Games/{OYUN}"
+YOL = f"Games/{OYUN}/Google-Colab"  # repodaki yer
+COLAB = f"https://colab.research.google.com/github/RsGoksel/Youtube/blob/main/{YOL}"
 
 KURULUM = f"""!git -C Youtube pull -q 2>/dev/null || git clone -q --depth 1 {REPO}
-import sys; sys.path.insert(0, "/content/Youtube/Games")
+import sys; sys.path.insert(0, "/content/Youtube/{YOL}")
 import yz
 yz.kur()"""
 
@@ -27,7 +28,7 @@ ADIM = 'adim = 1000000  # @param {type:"slider", min:100000, max:3000000, step:1
 
 # Oyun ekranının numaralı görseli ve açıklaması (görsel repoda: Snake-Game/gorseller/ekran.jpg)
 EKRAN = f"""
-![Oyun ekranı](https://raw.githubusercontent.com/RsGoksel/Youtube/main/Games/{OYUN}/gorseller/ekran.jpg)
+<img src="https://raw.githubusercontent.com/RsGoksel/Youtube/main/{YOL}/gorseller/ekran.jpg" width="480" alt="Oyun ekranı">
 
 | | Ekranda ne var? |
 |:-:|---|
@@ -54,7 +55,7 @@ def code(text, gizli=False):
 
 def bolumler():
     """yz/ogren.py'deki '# ── hücre: ad ──' bölümleri."""
-    text = open(os.path.join(GAMES, "yz", "ogren.py"), encoding="utf-8").read()
+    text = open(os.path.join(KOK, "yz", "ogren.py"), encoding="utf-8").read()
     parts = re.split(r"^# ── (?:hücre: )?(\w+) ──\n", text, flags=re.M)
     return {parts[i]: parts[i + 1].strip("\n") for i in range(1, len(parts) - 1, 2)}
 
@@ -180,9 +181,9 @@ def yaz(cells, yol):
     os.makedirs(os.path.dirname(yol), exist_ok=True)
     with open(yol, "w", encoding="utf-8") as f:
         json.dump(nb, f, ensure_ascii=False, indent=1)
-    print(f"yazıldı: {os.path.relpath(yol, GAMES)} ({os.path.getsize(yol) // 1024} KB, {len(cells)} hücre)")
+    print(f"yazıldı: {os.path.relpath(yol, KOK)} ({os.path.getsize(yol) // 1024} KB, {len(cells)} hücre)")
 
 
 if __name__ == "__main__":
-    yaz(basic(), os.path.join(GAMES, OYUN, "Basic", f"{OYUN}-Basic.ipynb"))
-    yaz(advanced(), os.path.join(GAMES, OYUN, "Advanced", f"{OYUN}-Advanced.ipynb"))
+    yaz(basic(), os.path.join(KOK, "Basic", f"{OYUN}-Basic.ipynb"))
+    yaz(advanced(), os.path.join(KOK, "Advanced", f"{OYUN}-Advanced.ipynb"))

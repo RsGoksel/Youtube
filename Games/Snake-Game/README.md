@@ -1,14 +1,12 @@
 # Snake-Game
 
-Bir yılan oyunu ve onu oynamayı kendi kendine öğrenen küçük bir sinir ağı. Oyun Colab'ın içinde açılır.
+Yılan oyunu ve onu oynamayı kendi kendine öğrenen küçük bir sinir ağı. Oyun oynarken yapay zekânın beyni canlı çizilir.
 
-![Oyun ekranı: solda tahta, sağda yapay zekânın beyni](gorseller/ekran.jpg)
+<img src="Google-Colab/gorseller/ekran.jpg" width="480" alt="Solda yılan oyunu, sağda yapay zekânın canlı beyni">
 
-| Sürüm | İçerik | Colab |
-|---|---|---|
-| [Basic](Basic) | Kod yok: oyunu aç, oyna, kendi yapay zekânı eğit. | [![Colab'da aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RsGoksel/Youtube/blob/main/Games/Snake-Game/Basic/Snake-Game-Basic.ipynb) |
-| [Advanced](Advanced) | Yapay zekâ tarafı açık (Python, PyTorch): ödül, sinir ağı, PPO ile öğrenme. | [![Colab'da aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RsGoksel/Youtube/blob/main/Games/Snake-Game/Advanced/Snake-Game-Advanced.ipynb) |
+| Klasör | Ne için? |
+|---|---|
+| [Google-Colab](Google-Colab) | Kurulum yok: tarayıcıda, Colab'ın içinde oyna ve kendi yapay zekânı eğit. Oyun Godot ile yazıldı. İki not defteri: [Basic](https://colab.research.google.com/github/RsGoksel/Youtube/blob/main/Games/Snake-Game/Google-Colab/Basic/Snake-Game-Basic.ipynb) (kod yok) ve [Advanced](https://colab.research.google.com/github/RsGoksel/Youtube/blob/main/Games/Snake-Game/Google-Colab/Advanced/Snake-Game-Advanced.ipynb) (yapay zekâ kodu açık). |
+| [Python](Python) | Kendi bilgisayarında: oyun, ekran ve yapay zekâ tamamen Python (pygame ve PyTorch). |
 
-`godot/` oyunun Godot 4.8 projesi: `snake_game.gd` kurallar ve yapay zekânın gördükleri, `main.gd` ekran ve
-kontroller, `brain.gd` eğitilen ağı oyunun içinde çalıştırır, `trainer.gd` eğitimde oyunu Python'a bağlar,
-`brain.json` hazır yapay zekâ.
+İki sürümde de kurallar, yapay zekânın gördüğü 11 sayı, ödül ve öğrenme yöntemi (PPO) aynı.

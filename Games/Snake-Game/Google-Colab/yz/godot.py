@@ -14,15 +14,15 @@ import zipfile
 
 SURUM = "4.8-stable"
 INDIR = f"https://github.com/godotengine/godot/releases/download/{SURUM}"
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Games/ klasörü; her oyun burada bir klasör
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Snake-Game/Google-Colab klasörü
 GODOT = os.environ.get("YZ_GODOT", "/content/godot")
 WEB = os.environ.get("YZ_WEB", "/content/oyun_web")
 PORT = 8000
 
 
 def proje_klasoru(oyun):
-    """Oyunun Godot projesi: Games/<oyun>/godot"""
-    return os.path.join(KOK, oyun, "godot")
+    """Oyunun Godot projesi: Google-Colab/godot"""
+    return os.path.join(KOK, "godot")
 
 
 def kur():

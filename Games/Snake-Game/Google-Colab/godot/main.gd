@@ -47,6 +47,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "--train" in args:
 		set_process(false)
+		net.free()  # eğitimde ekran yok
 		preload("res://trainer.gd").new().run(args)
 		get_tree().quit()
 		return
