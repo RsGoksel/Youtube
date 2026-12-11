@@ -2,6 +2,7 @@
 import contextlib
 import gzip
 import hashlib
+import importlib.util
 import io
 import os
 import shutil
@@ -10,6 +11,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+import warnings
 import zipfile
 
 SURUM = "4.8-stable"
@@ -34,13 +36,12 @@ def kur():
     if not os.path.exists(os.path.join(_sablon_klasoru(), "web_nothreads_release.zip")):
         print("Godot web şablonu indiriliyor (1,3 GB'lık paketin içinden yalnızca 10 MB)...")
         _web_sablonu_indir()
-    try:
-        import stable_baselines3  # noqa: F401
-    except ImportError:
+    if importlib.util.find_spec("stable_baselines3") is None:
         print("Eğitim kütüphanesi kuruluyor...")
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "stable-baselines3"], check=True)
     # Colab'daki TensorFlow ve eski gym paketleri ilk içe aktarmada anlamsız uyarılar yazar; onları burada yutuyoruz.
     os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
+    warnings.filterwarnings("ignore", category=DeprecationWarning, module="jupyter_client")
     with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
         import stable_baselines3.common.vec_env  # noqa: F401
     print("Kurulum tamam.")
