@@ -33,6 +33,7 @@ var queued: Array[Vector2i] = []  # insanın sıradaki dönüşleri
 var touch_start := Vector2.ZERO
 var swiped := false
 var board_rect := Rect2()
+var ui: CanvasLayer  # butonlar ve yazılar
 var legend_rect := Rect2()
 
 var info: Array[Label] = []  # oyun sayısı, skor, kalan hamle
@@ -215,7 +216,7 @@ func _draw() -> void:
 
 func _build_ui() -> void:
 	RenderingServer.set_default_clear_color(BG)
-	var ui := CanvasLayer.new()
+	ui = CanvasLayer.new()
 	add_child(ui)
 	for i in 3:
 		info.append(_label(ui, 27, TEXT))
@@ -253,10 +254,17 @@ func _button(parent: Node, text: String, on_press: Callable) -> Button:
 
 
 func _layout() -> void:
-	# Pencere genişse tahta solda, ağ sağda (1280x720); dikse ağ altta (720x1280). Tasarım bu boya ölçeklenir.
-	var win := get_window()
-	var landscape := win.size.x > win.size.y * 1.1
-	win.content_scale_size = Vector2i(1280, 720) if landscape else Vector2i(720, 1280)
+	# Pencere genişse tahta solda, ağ sağda (1280x720 tasarım); dikse ağ altta (720x1280 tasarım).
+	# Tasarım pencereye sığacak kadar küçültülüp ortalanır; Godot'nun ölçek ayarı hiç değişmez,
+	# böylece pencere sonradan büyüyüp küçülse de görüntü bozulmaz.
+	var vp := get_viewport_rect().size
+	var landscape := vp.x > vp.y * 1.1
+	var design := Vector2(1280, 720) if landscape else Vector2(720, 1280)
+	var k := minf(vp.x / design.x, vp.y / design.y)
+	position = (vp - design * k) * 0.5
+	scale = Vector2(k, k)
+	ui.offset = position
+	ui.scale = scale
 	var buttons: Array[Button] = [btn_ai, btn_human, btn_speed]
 	if landscape:
 		_place_info(Vector2(20, 18), 620.0, 24)
