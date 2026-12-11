@@ -20,8 +20,8 @@ import sys; sys.path.insert(0, "/content/Youtube/Games")
 import yz
 yz.kur()"""
 
-BOYUT = """genislik = 450  # @param {type:"slider", min:300, max:1200, step:10}
-yukseklik = 800  # @param {type:"slider", min:400, max:1400, step:10}"""
+BOYUT = """genislik = 1000  # @param {type:"slider", min:300, max:1600, step:10}
+yukseklik = 560  # @param {type:"slider", min:300, max:1400, step:10}"""
 
 ADIM = 'adim = 1000000  # @param {type:"slider", min:100000, max:3000000, step:100000}'
 
@@ -52,7 +52,8 @@ def basic():
    kırmızıya döner, seçtiği hamle beyaz halkalıdır. **Ben oynayayım**'a basıp sen de oyna.
 2. **Kendi yapay zekânı eğit:** yaklaşık 1 dakika; sonra senin eğittiğin yapay zekâ oynar.
 
-Hücrenin solundaki ▶ düğmesine bas. "Google tarafından yazılmadı" uyarısında **Yine de çalıştır** de.
+Pencere genişse beyin oyunun sağında, dikse altında görünür; boyutu 1. hücredeki kaydırıcılarla ayarla
+(telefonda genişlik 400, yükseklik 720 iyi gider). Hücrenin solundaki ▶ düğmesine bas. "Google tarafından yazılmadı" uyarısında **Yine de çalıştır** de.
 Kodu görmek istersen: [Advanced sürüm]({COLAB}/Advanced/{OYUN}-Advanced.ipynb)
 """),
         code(f"""

@@ -16,7 +16,6 @@ const TEXT := Color("#f2f2f5")
 const MUTED := Color("#8e8e98")
 const BUTTON := Color("#1d1d23")
 const BUTTON_HOVER := Color("#2a2a33")
-const COLUMN := Vector2(720, 1280)  # her şey bu boyda bir sütuna yerleşir; pencere büyükse ortalanır
 
 enum Mode { AI, HUMAN }
 
@@ -194,8 +193,8 @@ func _draw() -> void:
 	draw_rect(board_rect, BOARD)
 	for i in Snake.W + 1:
 		var o := board_rect.position
-		draw_line(o + Vector2(i * c, 0), o + Vector2(i * c, board_rect.size.y), GRID, 1.0)
-		draw_line(o + Vector2(0, i * c), o + Vector2(board_rect.size.x, i * c), GRID, 1.0)
+		draw_line(o + Vector2(i * c, 0), o + Vector2(i * c, board_rect.size.y), GRID, -1.0)  # -1: her ölçekte tek piksel
+		draw_line(o + Vector2(0, i * c), o + Vector2(board_rect.size.x, i * c), GRID, -1.0)
 	draw_rect(Rect2(board_rect.position + Vector2(game.food) * c, Vector2(c, c)).grow(-2), FOOD)
 	for i in range(game.body.size() - 1, -1, -1):
 		var r := Rect2(board_rect.position + Vector2(game.body[i]) * c, Vector2(c, c)).grow(-2)
@@ -254,22 +253,40 @@ func _button(parent: Node, text: String, on_press: Callable) -> Button:
 
 
 func _layout() -> void:
-	var vp := get_viewport_rect().size
-	var o := ((vp - COLUMN) * 0.5).max(Vector2.ZERO)  # sütunun sol üst köşesi
-	for i in 3:
-		info[i].position = o + Vector2(i * 240, 22)
-		info[i].size = Vector2(240, 44)
-	board_rect = Rect2(o + Vector2(90, 82), Vector2(540, 540))
-	status.position = o + Vector2(20, 630)
-	status.size = Vector2(680, 30)
-	net.rect = Rect2(o + Vector2(10, 680), Vector2(700, 390))
-	legend_rect = Rect2(o + Vector2(90, 1086), Vector2(540, 14))
-	for i in 3:
-		var b: Button = [btn_ai, btn_human, btn_speed][i]
-		b.position = o + Vector2(20 + i * 233, 1164)
-		b.size = Vector2(214, 80)
+	# Pencere genişse tahta solda, ağ sağda (1280x720); dikse ağ altta (720x1280). Tasarım bu boya ölçeklenir.
+	var win := get_window()
+	var landscape := win.size.x > win.size.y * 1.1
+	win.content_scale_size = Vector2i(1280, 720) if landscape else Vector2i(720, 1280)
+	var buttons: Array[Button] = [btn_ai, btn_human, btn_speed]
+	if landscape:
+		_place_info(Vector2(20, 18), 620.0, 24)
+		board_rect = Rect2(50, 74, 560, 560)
+		_place(status, Rect2(20, 646, 620, 30), 17)
+		net.rect = Rect2(660, 30, 600, 500)
+		legend_rect = Rect2(720, 548, 480, 12)
+		for i in 3:
+			_place(buttons[i], Rect2(670 + i * 197, 622, 183, 70), 22)
+	else:
+		_place_info(Vector2(0, 22), 720.0, 27)
+		board_rect = Rect2(90, 82, 540, 540)
+		_place(status, Rect2(20, 630, 680, 30), 19)
+		net.rect = Rect2(10, 680, 700, 390)
+		legend_rect = Rect2(90, 1086, 540, 14)
+		for i in 3:
+			_place(buttons[i], Rect2(20 + i * 233, 1164, 214, 80), 26)
 	net.queue_redraw()
 	queue_redraw()
+
+
+func _place_info(origin: Vector2, width: float, font_size: int) -> void:
+	for i in 3:
+		_place(info[i], Rect2(origin + Vector2(i * width / 3.0, 0), Vector2(width / 3.0, 44)), font_size)
+
+
+func _place(c: Control, r: Rect2, font_size: int) -> void:
+	c.position = r.position
+	c.size = r.size
+	c.add_theme_font_size_override("font_size", font_size)
 
 
 ## Önce oyunun içindeki hazır ağı yükler. Web'de sayfanın yanındaki brain.json'ı da dener:
