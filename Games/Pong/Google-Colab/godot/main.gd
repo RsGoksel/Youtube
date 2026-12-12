@@ -1,6 +1,6 @@
 extends Node2D
-## Ekrandaki Pong: sağdaki raketi yapay zekâ (brain.json) oynar, soldakini bot ya da sen. Oyun üstte,
-## yapay zekânın beyni altında canlı çizilir. Oyun "-- --train" ile açılırsa eğitim köprüsünü (trainer.gd) çalıştırır.
+## Ekrandaki Pong: sağdaki raketi yapay zekâ (brain.json) oynar, soldakini bot ya da sen. Geniş pencerede oyun solda,
+## yapay zekânın beyni sağında; dik pencerede beyin altta canlı çizilir. Oyun "-- --train" ile açılırsa eğitim köprüsünü (trainer.gd) çalıştırır.
 
 const Pong = preload("res://pong_game.gd")
 const Brain = preload("res://brain.gd")

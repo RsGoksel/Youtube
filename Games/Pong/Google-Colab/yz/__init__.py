@@ -2,7 +2,7 @@
 
     import yz
     yz.kur()                                       # Godot'yu kurar
-    yz.oyunu_goster("Pong", 500, 890)              # oyunu hücrenin içinde açar
+    yz.oyunu_goster("Pong", 1000, 560)             # oyunu hücrenin içinde açar
     yz.egit("Pong", 1_000_000)                     # Basic: yapay zekâyı eğitir ve oyuna yazar
 
     ortam = yz.GodotOrtami("Pong")                 # Advanced: oyun ekransız, 64 maç aynı anda

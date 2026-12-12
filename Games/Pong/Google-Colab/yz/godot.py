@@ -69,7 +69,7 @@ def derle(oyun="Pong"):
     return hedef
 
 
-def oyunu_goster(oyun="Pong", genislik=500, yukseklik=890):
+def oyunu_goster(oyun="Pong", genislik=1000, yukseklik=560):
     """Oyunu bu hücrenin içinde açar. Oyun senin tarayıcında çalışır; Colab yalnızca dosyaları sunar."""
     from google.colab import output
 
